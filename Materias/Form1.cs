@@ -12,6 +12,7 @@ using System.Net;
 using System.Drawing.Imaging;
 using Microsoft.Win32;
 using System.Diagnostics;
+using System.Threading;
 
 namespace Materias
 {
@@ -21,6 +22,7 @@ namespace Materias
         public ListBox Agregados = new ListBox();
         public string[][] Guia;
         public string[][] Oferta;
+        public string ofertaString;
         string direccion;
 
         public Form1()
@@ -31,11 +33,37 @@ namespace Materias
             if (!File.Exists(direccion + "\\PlanDeEstudio.csv"))
                 PlanDeEstudio();
             InitializeComponent();
+            ofertaString = File.ReadAllText(direccion + "\\oferta.csv");
+            string ultimo = "";
+            foreach (Match m in Regex.Matches(ofertaString, @"OFERTA\d{4}[123]C", RegexOptions.Multiline))
+            {
+                ultimo = m.Value;
+                ofertas.Items.Add(ultimo);
+            }
+            ofertas.SelectedIndex = 0;
             Archivonotas();
             CargarNotas(null, null);
             Carga2();
             Carga();
+            CargaOferta();
+
             webBrowser1.ScriptErrorsSuppressed = true;
+      //      new Thread(new ThreadStart(Hilo)).Start();
+        }
+
+        private void Hilo()
+        {
+            while (true)
+            {
+                if (ModifierKeys == Keys.Control)
+                {
+                    button8.Text = "Copiar como imagen";
+                    return;
+                }
+                else
+                    button8.Text = "Guardar como imagen";
+                Thread.Sleep(250);
+            }
         }
 
         public void PlanDeEstudio()
@@ -85,39 +113,66 @@ namespace Materias
                             }
                     }
                 }
-                if (correlativas == 0 && !NotasM.Items.Contains(cad[0] + "  " + cad[1]) && !cad[1].Contains("ELECTI") && !cad[0].Contains("materia"))
+                if (correlativas == 0 && !cad[1].Contains("ELECTI") && !cad[0].Contains("materia"))
                 {
-                    MateriasL.Items.Add(cad[0] + "  " + cad[1]);
-                    NotasL.Items.Add(cad[0] + "  " + cad[1]);
-                }
-            }
-            cargaOferta();
-        }
-
-        private void cargaOferta()
-        {
-            string dirofe = direccion + "\\Oferta.csv";
-            if (File.Exists(dirofe))
-            {
-                Oferta = new string[File.ReadAllLines(dirofe).Length][];
-                string temp = "", temp2 = "";
-                int i = 0;
-                foreach (string line in File.ReadAllLines(dirofe))
-                {
-                    string[] cad = line.Replace("�", "").Replace(" ;", ";").Split(';');
-                    if (cad[0] == "")
+                    int index = NotasM.Items.IndexOf(cad[0] + "  " + cad[1]);
+                    if (index < 0)
                     {
-                        cad[0] = temp;
-                        cad[1] = temp2;
+                        MateriasL.Items.Add(cad[0] + "  " + cad[1]);
+                        NotasL.Items.Add(cad[0] + "  " + cad[1]);
                     }
                     else
                     {
-                        temp = cad[0];
-                        temp2 = cad[1];
+                        int nota = int.Parse(NotasN.Items[index].ToString());
+                        if ((nota < 4))
+                        {
+                    //        MateriasL.Items.Add(cad[0] + "  " + cad[1]);
+                            NotasL.Items.Add(cad[0] + "  " + cad[1]);
+                        }
                     }
-                    Oferta[i++] = cad;
                 }
             }
+            //   CargaOferta();
+        }
+
+        private void CargaOferta()
+        {
+            int inicio = ofertaString.IndexOf(ofertas.SelectedText);
+            ofertaString = ofertaString.Substring(inicio + 12);
+            int fin = ofertaString.IndexOf("OFERTA");
+            if (fin > 3)
+                ofertaString = ofertaString.Substring(0, fin);
+
+            string[] ofertaarray = ofertaString.Replace("�", "").Replace(" ;", ";").Split('\n');
+
+            System.Collections.ArrayList lista = new System.Collections.ArrayList();
+            string temp = "", temp2 = "";
+            int i = 0;
+            Boolean ok = true;
+            foreach (string line in ofertaarray)
+                if (line.Trim().Length > 1)
+                    if (ok)
+                        ok = false;
+                    else
+                    {
+                        string[] cad = line.Replace("�", "").Replace(" ;", ";").Split(';');
+                        if (cad[0] == "")
+                        {
+                            cad[0] = temp;
+                            cad[1] = temp2;
+                        }
+                        else
+                        {
+                            temp = cad[0];
+                            temp2 = cad[1];
+                        }
+                        lista.Add(cad);
+                    }
+            Oferta = new string[lista.Count][];
+            int index = 0;
+            foreach (String[] temporal in lista)
+                Oferta[index++] = temporal;
+
         }
 
         public void Carga()
@@ -158,15 +213,19 @@ namespace Materias
         {
             ComicionesL.Items.Clear();
             Recomendacion.Text = "";
-            foreach (string[] line in Oferta)
+            try
             {
-                if (line[0] + "  " + line[1] == MateriasL.SelectedItem.ToString())
+                foreach (string[] line in Oferta)
                 {
-                    string Comision = line[2] + " " + line[3] + " " + line[4];
-                    string reco = RecoT(Comision);
-                    ComicionesL.Items.Add(Comision + " " + reco);
+                    if (line[0] + "  " + line[1] == MateriasL.SelectedItem.ToString())
+                    {
+                        string Comision = line[2] + " " + line[3] + " " + line[4];
+                        string reco = RecoT(Comision);
+                        ComicionesL.Items.Add(Comision + " " + reco);
+                    }
                 }
             }
+            catch (Exception ea) { ea.ToString(); }
         }
 
         public string RecoT(string text)
@@ -205,7 +264,7 @@ namespace Materias
             bool errorextra = false;
             string ocu = "";
             string[] line = (MateriasL.SelectedItem.ToString() + "  ads  " + ComicionesL.SelectedItem.ToString().Split(' ')[1] + "  " + ComicionesL.SelectedItem.ToString().Split(' ')[2]).Split(new String[] { "  " }, StringSplitOptions.RemoveEmptyEntries);
-            Comprobar(line, ref ocupado, ref ocu, ref repetido, ref errorextra);
+            Comprobar(line, ref ocupado, ref ocu, ref repetido, ref errorextra, true);
             if (repetido && MessageBox.Show("La materia esta repetida. Desea reemplazar la comision?", "Materia repetida!", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 Eliminar();
@@ -222,7 +281,6 @@ namespace Materias
                 ABM(line[3], line[4], line[0] + "  " + line[1] + "  " + ComicionesL.SelectedItem.ToString().Remove(4));
             }
         }
-
 
         private void Eliminar()
         {
@@ -290,13 +348,13 @@ namespace Materias
             }
         }
 
-        private void Comprobar(string[] line, ref bool ocupado, ref string ocu, ref bool repetido, ref bool error)
+        private bool Comprobar(string[] line, ref bool ocupado, ref string ocu, ref bool repetido, ref bool error, bool mostrarMensaje)
         {
             if (line[4].Length < 5 || line[3].Length == 0)
             {
                 error = true;
-                MessageBox.Show("La materia no tiene dias o turno...");
-                return;
+                if (mostrarMensaje)
+                    MessageBox.Show("La materia no tiene dias o turno...");
             }
             foreach (string asd in Agregados.Items)
                 if (asd.Contains(line[0] + "  " + line[1]))
@@ -331,6 +389,7 @@ namespace Materias
                 if (line[4].Contains("Vi") && ViernesN.Text.Length > 0) { ocupado = true; A_Eliminar.Items.Add(ViernesN.Text); ocu += "Viernes "; }
                 if (line[4].Contains("Sa") && SabadoN.Text.Length > 0) { ocupado = true; A_Eliminar.Items.Add(SabadoN.Text); ocu += "Sabado "; }
             }
+            return (ocupado);
         }
 
         private void Reiniciar(object sender, EventArgs e)
@@ -374,7 +433,7 @@ namespace Materias
 
         private void Agregar_notas(string cad, string Nota)
         {
-            int num = 0;
+            int num;
             if (int.TryParse(Nota, out num))
                 if (num < 11 && num > 3)
                 {
@@ -388,7 +447,7 @@ namespace Materias
                     EtiquetaM.Text = "LLevas " + NotasM.Items.Count + " Materias";
                 }
                 else
-                    MessageBox.Show("Nota fuera del rango... (4-10");
+                    MessageBox.Show("Nota fuera del rango... (1-10");
             if (NotasL.Items.Count > 0)
                 NotasL.SetSelected(0, true);
         }
@@ -465,7 +524,7 @@ namespace Materias
                 Agregar_notas_B(null, null);
         }
 
-        private void textBox1_TextChanged(object sender, EventArgs e)
+        private void TextBox1_TextChanged(object sender, EventArgs e)
         {
             int i = 0;
             int este = 0;
@@ -489,7 +548,7 @@ namespace Materias
                 NotasL.SetSelected(0, true);
         }
 
-        private void button8_Click(object sender, EventArgs e)
+        private void Button8_Click(object sender, EventArgs e)
         {
 
             Bitmap memoryImage;
@@ -503,7 +562,11 @@ namespace Materias
                 int sourceY = Location.Y + 54;
                 memoryGraphics.CopyFromScreen(sourceX, sourceY, 0, 0, new Size(930, 175));
             }
-
+            if (ModifierKeys == Keys.Control)
+            {
+                Clipboard.SetImage(memoryImage);
+                return;
+            }
             //Mostrar aquí el SaveFileDialog.
             //Si el usuario no presiona cancelar, proceder a recuperar el nombre del archivo.
             int i = 0;
@@ -513,7 +576,7 @@ namespace Materias
 
         }
 
-        private void webBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
+        private void RebBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
         {
             if (webBrowser1.DocumentTitle.Equals("Navegación cancelada"))
                 webBrowser1.Navigate("http://alumno2.unlam.edu.ar/index.jsp");
@@ -525,15 +588,23 @@ namespace Materias
             else
             {
                 string documentText = webBrowser1.DocumentText;
+                string ofertaname = "";
+
+                MatchCollection m = Regex.Matches(documentText, @"correspondiente al (\d)(?:[a-zA-ZñÑ]+ )+(\d{4})", RegexOptions.Multiline);
+
+                foreach (Match l in m)
+                    ofertaname = "OFERTA" + l.Groups[2] + l.Groups[1] + "C";
+
                 documentText = documentText.Substring(documentText.IndexOf("<tbody>") + 8);
                 documentText = documentText.Substring(0, documentText.IndexOf("</tbody>"));
-                descargarOferta(documentText);
-                cargaOferta();
+                DescargarOferta(documentText, ofertaname);
+                CargaOferta();
             }
         }
 
-        private void descargarOferta(String texto)
+        private void DescargarOferta(String texto, String ofertaname)
         {
+
             string pattern = @"([0-9]+|d>[A-ZÑ']+ ?[A-ZÑ ']+|(?:[A-Z][a-z])+[^&<]+|A distancia|>[A-Z]|&nbsp;|d>DISE.+O DE SISTEMAS|d>[A-Z \-\.]+\(Electiva I-II-III\))(?:&nbsp;)?<";
             String contenido = "Código ; Descripción ; Cod. Comisión ; Turno ; Días ; Detalle \r\n";
             RegexOptions options = RegexOptions.Multiline;
@@ -563,7 +634,7 @@ namespace Materias
                         contenido += "DETALLE \r\n";
                 }
             }
-            File.WriteAllText("oferta.csv", contenido);
+            File.AppendAllText("oferta.csv", ofertaname + "\r\n" + contenido);
         }
 
 
@@ -652,6 +723,19 @@ namespace Materias
             {
                 key.SetValue(appName, (UInt32)value, RegistryValueKind.DWord);
             }
+        }
+
+        private void Ofertas_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+
+
+            CargaOferta();
+        }
+
+        private void Sacar(object sender, EventArgs e)
+        {
+            A_Eliminar.Items.Add(((TextBox)sender).Text);
+            Eliminar();
         }
     }
 }

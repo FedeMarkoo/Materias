@@ -30,6 +30,7 @@
         {
             this.tabControl1 = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.ofertas = new System.Windows.Forms.ComboBox();
             this.button8 = new System.Windows.Forms.Button();
             this.button5 = new System.Windows.Forms.Button();
             this.button4 = new System.Windows.Forms.Button();
@@ -76,6 +77,7 @@
             this.NotasM = new System.Windows.Forms.ListBox();
             this.tabPage3 = new System.Windows.Forms.TabPage();
             this.webBrowser1 = new System.Windows.Forms.WebBrowser();
+            this.checkBox1 = new System.Windows.Forms.CheckBox();
             this.tabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.tabPage2.SuspendLayout();
@@ -95,6 +97,8 @@
             // 
             // tabPage1
             // 
+            this.tabPage1.Controls.Add(this.checkBox1);
+            this.tabPage1.Controls.Add(this.ofertas);
             this.tabPage1.Controls.Add(this.button8);
             this.tabPage1.Controls.Add(this.button5);
             this.tabPage1.Controls.Add(this.button4);
@@ -135,15 +139,24 @@
             this.tabPage1.Text = "Comisiones";
             this.tabPage1.UseVisualStyleBackColor = true;
             // 
+            // ofertas
+            // 
+            this.ofertas.FormattingEnabled = true;
+            this.ofertas.Location = new System.Drawing.Point(4, 431);
+            this.ofertas.Name = "ofertas";
+            this.ofertas.Size = new System.Drawing.Size(121, 21);
+            this.ofertas.TabIndex = 58;
+            this.ofertas.SelectionChangeCommitted += new System.EventHandler(this.Ofertas_SelectionChangeCommitted);
+            // 
             // button8
             // 
             this.button8.Location = new System.Drawing.Point(419, 429);
             this.button8.Name = "button8";
             this.button8.Size = new System.Drawing.Size(121, 23);
             this.button8.TabIndex = 57;
-            this.button8.Text = "Guarda como Imagen";
+            this.button8.Text = "Guardar como Imagen";
             this.button8.UseVisualStyleBackColor = true;
-            this.button8.Click += new System.EventHandler(this.button8_Click);
+            this.button8.Click += new System.EventHandler(this.Button8_Click);
             // 
             // button5
             // 
@@ -249,6 +262,7 @@
             this.SabadoN.Size = new System.Drawing.Size(148, 46);
             this.SabadoN.TabIndex = 46;
             this.SabadoN.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.SabadoN.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // ViernesN
             // 
@@ -260,6 +274,7 @@
             this.ViernesN.Size = new System.Drawing.Size(148, 46);
             this.ViernesN.TabIndex = 45;
             this.ViernesN.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.ViernesN.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // JuevesN
             // 
@@ -271,6 +286,7 @@
             this.JuevesN.Size = new System.Drawing.Size(148, 46);
             this.JuevesN.TabIndex = 44;
             this.JuevesN.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.JuevesN.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // MiercolesN
             // 
@@ -282,6 +298,7 @@
             this.MiercolesN.Size = new System.Drawing.Size(148, 46);
             this.MiercolesN.TabIndex = 43;
             this.MiercolesN.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.MiercolesN.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // MartesN
             // 
@@ -293,6 +310,7 @@
             this.MartesN.Size = new System.Drawing.Size(148, 46);
             this.MartesN.TabIndex = 42;
             this.MartesN.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.MartesN.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // LunesN
             // 
@@ -304,6 +322,7 @@
             this.LunesN.Size = new System.Drawing.Size(148, 46);
             this.LunesN.TabIndex = 41;
             this.LunesN.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.LunesN.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // SabadoT
             // 
@@ -315,6 +334,7 @@
             this.SabadoT.Size = new System.Drawing.Size(148, 46);
             this.SabadoT.TabIndex = 40;
             this.SabadoT.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.SabadoT.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // ViernesT
             // 
@@ -326,6 +346,7 @@
             this.ViernesT.Size = new System.Drawing.Size(148, 46);
             this.ViernesT.TabIndex = 39;
             this.ViernesT.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.ViernesT.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // JuevesT
             // 
@@ -337,6 +358,7 @@
             this.JuevesT.Size = new System.Drawing.Size(148, 46);
             this.JuevesT.TabIndex = 38;
             this.JuevesT.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.JuevesT.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // MiercolesT
             // 
@@ -348,6 +370,7 @@
             this.MiercolesT.Size = new System.Drawing.Size(148, 46);
             this.MiercolesT.TabIndex = 37;
             this.MiercolesT.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.MiercolesT.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // MartesT
             // 
@@ -359,6 +382,7 @@
             this.MartesT.Size = new System.Drawing.Size(148, 46);
             this.MartesT.TabIndex = 36;
             this.MartesT.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.MartesT.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // LunesT
             // 
@@ -370,6 +394,7 @@
             this.LunesT.Size = new System.Drawing.Size(148, 46);
             this.LunesT.TabIndex = 35;
             this.LunesT.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.LunesT.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // SabadoM
             // 
@@ -381,6 +406,7 @@
             this.SabadoM.Size = new System.Drawing.Size(148, 46);
             this.SabadoM.TabIndex = 34;
             this.SabadoM.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.SabadoM.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // ViernesM
             // 
@@ -392,6 +418,7 @@
             this.ViernesM.Size = new System.Drawing.Size(148, 46);
             this.ViernesM.TabIndex = 33;
             this.ViernesM.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.ViernesM.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // JuevesM
             // 
@@ -403,6 +430,7 @@
             this.JuevesM.Size = new System.Drawing.Size(148, 46);
             this.JuevesM.TabIndex = 32;
             this.JuevesM.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.JuevesM.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // MiercolesM
             // 
@@ -414,6 +442,7 @@
             this.MiercolesM.Size = new System.Drawing.Size(148, 46);
             this.MiercolesM.TabIndex = 31;
             this.MiercolesM.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.MiercolesM.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // MartesM
             // 
@@ -425,6 +454,7 @@
             this.MartesM.Size = new System.Drawing.Size(148, 46);
             this.MartesM.TabIndex = 30;
             this.MartesM.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.MartesM.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // LunesM
             // 
@@ -436,6 +466,7 @@
             this.LunesM.Size = new System.Drawing.Size(148, 46);
             this.LunesM.TabIndex = 29;
             this.LunesM.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.LunesM.DoubleClick += new System.EventHandler(this.Sacar);
             // 
             // Recomendacion
             // 
@@ -494,7 +525,7 @@
             this.IngresodeMateria.Name = "IngresodeMateria";
             this.IngresodeMateria.Size = new System.Drawing.Size(335, 20);
             this.IngresodeMateria.TabIndex = 10;
-            this.IngresodeMateria.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
+            this.IngresodeMateria.TextChanged += new System.EventHandler(this.TextBox1_TextChanged);
             // 
             // EtiquetaN
             // 
@@ -608,7 +639,18 @@
             this.webBrowser1.Size = new System.Drawing.Size(919, 451);
             this.webBrowser1.TabIndex = 0;
             this.webBrowser1.Url = new System.Uri("http://alumno2.unlam.edu.ar/index.jsp", System.UriKind.Absolute);
-            this.webBrowser1.DocumentCompleted += new System.Windows.Forms.WebBrowserDocumentCompletedEventHandler(this.webBrowser1_DocumentCompleted);
+            this.webBrowser1.DocumentCompleted += new System.Windows.Forms.WebBrowserDocumentCompletedEventHandler(this.RebBrowser1_DocumentCompleted);
+            // 
+            // checkBox1
+            // 
+            this.checkBox1.AutoSize = true;
+            this.checkBox1.Location = new System.Drawing.Point(131, 433);
+            this.checkBox1.Name = "checkBox1";
+            this.checkBox1.Size = new System.Drawing.Size(123, 17);
+            this.checkBox1.TabIndex = 59;
+            this.checkBox1.Text = "Ver Solo Disponibles";
+            this.checkBox1.UseVisualStyleBackColor = true;
+            this.checkBox1.Visible = false;
             // 
             // Form1
             // 
@@ -680,6 +722,8 @@
         private System.Windows.Forms.Button button8;
         private System.Windows.Forms.TabPage tabPage3;
         private System.Windows.Forms.WebBrowser webBrowser1;
+        private System.Windows.Forms.ComboBox ofertas;
+        private System.Windows.Forms.CheckBox checkBox1;
     }
 }
 
